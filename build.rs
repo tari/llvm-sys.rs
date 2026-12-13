@@ -314,12 +314,22 @@ fn get_system_libraries(llvm_config_path: &Path, kind: LibraryKind) -> Vec<Strin
 /// that should be emitted in a `cargo:rustc-link-lib` option to link that library.
 fn lib_flag_to_link_option(flag: &str) -> &str {
     let maybe_lib_path = Path::new(flag);
-    if maybe_lib_path.is_absolute() && maybe_lib_path.exists() {
-        // Absolute path to a library file. Add its directory to the linker search path.
-        println!(
-            "cargo:rustc-link-search={}",
-            maybe_lib_path.parent().unwrap().display()
-        );
+    if maybe_lib_path.is_absolute() {
+        // Absolute path to a library file.
+        if maybe_lib_path.exists() {
+            // Add its directory to the linker search path.
+            println!(
+                "cargo:rustc-link-search={}",
+                maybe_lib_path.parent().unwrap().display()
+            );
+        } else {
+            println!(
+                "cargo:warning=Absolute library path {} does not exist; \
+                      will still try to link it, but may fail. \
+                      This is probably an upstream bug, such as LLVM issue #240026.",
+                maybe_lib_path.display()
+            );
+        }
 
         // Then say we want to link against it.
         let soname = maybe_lib_path
