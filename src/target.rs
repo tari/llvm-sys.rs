@@ -190,7 +190,9 @@ extern "C" {
 }
 
 // Functions from our target wrappers, since the C interface defines them with
-// macros (wrappers/target.c).
+// macros (wrappers/target.c). The wrappers are only compiled when
+// `disable-alltargets-init` is off, so do not declare them otherwise.
+#[cfg(not(feature = "disable-alltargets-init"))]
 extern "C" {
     pub fn LLVM_InitializeAllTargetInfos();
     pub fn LLVM_InitializeAllTargets();
